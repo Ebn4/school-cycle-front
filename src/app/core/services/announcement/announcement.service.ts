@@ -1,7 +1,7 @@
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from '../../../../environments/environment';
-import { Observable, tap } from 'rxjs';
+import { Observable, tap, of } from 'rxjs';
 import { Announcement } from '../../models/announcement/announcement';
 import { Category } from '../../models/announcement/category';
 import { PaginatedAnnouncements } from '../../models/announcement/pagination';
@@ -255,16 +255,14 @@ reportAnnouncement(payload: {
 
   // la méthode pour charger tous les favoris en une seule requête
   loadAllFavorites() {
-    const headers = this.userlocalService.getAuthHeaders();
-    return this.http.get<number[]>(`${this.url}favorites`, {headers}).pipe(
-      tap(favoriteIds => {
-        // Transforme le tableau d'IDs en un objet pour initialiser l'état des favoris
-        // reduce est utilisé pour créer un objet où chaque clé est un ID d'annonce et la valeur est true
-        const favoritesMap = favoriteIds.reduce((acc, id) => ({...acc, [id]: true}), {});
-        localStorage.setItem('favorites',JSON.stringify(favoritesMap));
-        this.favoriteState.initializeFavorites(favoritesMap);
-      })
-    );
+    // Récupération depuis localStorage
+    const storedFavorites = localStorage.getItem('favorites');
+    const favoritesMap = storedFavorites
+      ? JSON.parse(storedFavorites)
+      : {};
+
+    this.favoriteState.initializeFavorites(favoritesMap);
+    return of(favoritesMap); // Retourne un Observable simulé pour compatibilité
   }
 
 }
